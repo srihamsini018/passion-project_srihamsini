@@ -8,7 +8,14 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (Excel & CSV Parser) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- PDF.js (PDF Parser) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
         tailwind.config = {
             theme: {
                 extend: {
@@ -59,7 +66,7 @@
                         <span>AI Diagnostic & Plans</span>
                     </button>
                     <button onclick="switchTab('segments')" id="nav-segments" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:bg-brand-light hover:text-white">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 3 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                         <span>Customer Segments</span>
                     </button>
                     <button onclick="switchTab('explorer')" id="nav-explorer" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:bg-brand-light hover:text-white">
@@ -78,8 +85,8 @@
                         </div>
                         <div>
                             <p class="text-xs font-semibold text-white">Diagnostic Engine</p>
-                            <p class="text-[10px] text-brand-lime flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-brand-lime animate-pulse"></span> Active & Ready
+                            <p id="active-source-label" class="text-[10px] text-brand-lime flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brand-lime animate-pulse"></span> Default Dataset
                             </p>
                         </div>
                     </div>
@@ -95,18 +102,31 @@
                 <div class="flex items-center space-x-4">
                     <h2 id="current-page-title" class="text-lg font-bold text-white">Executive Dashboard</h2>
                 </div>
-                <div class="flex items-center space-x-3">
-                    <button onclick="loadSampleData()" class="px-4 py-2 bg-brand-light hover:bg-brand-border text-xs font-semibold text-white rounded-lg border border-brand-border transition-all flex items-center gap-2">
+                <div class="flex items-center space-x-2.5">
+                    <button onclick="loadSampleData()" class="px-3.5 py-2 bg-brand-light hover:bg-brand-border text-xs font-semibold text-white rounded-lg border border-brand-border transition-all flex items-center gap-2 whitespace-nowrap">
                         <svg class="w-4 h-4 text-brand-lime" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                         Load Q4 Dataset
                     </button>
-                    <label class="cursor-pointer px-4 py-2 bg-brand-lime hover:bg-[#a6ec2b] text-brand-dark text-xs font-bold rounded-lg shadow-lg shadow-brand-lime/10 transition-all flex items-center gap-2">
+                    <button onclick="openGoogleSheetModal()" class="px-3.5 py-2 bg-brand-light hover:bg-brand-border text-xs font-semibold text-white rounded-lg border border-brand-border transition-all flex items-center gap-2 whitespace-nowrap">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                        Google Sheet URL
+                    </button>
+                    <label class="cursor-pointer px-4 py-2 bg-brand-lime hover:bg-[#a6ec2b] text-brand-dark text-xs font-bold rounded-lg shadow-lg shadow-brand-lime/10 transition-all flex items-center gap-2 whitespace-nowrap">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        Import Financial File
-                        <input type="file" id="file-upload" class="hidden" accept=".csv,.json,.txt" onchange="handleFileUpload(event)">
+                        Import File (PDF / Excel / CSV)
+                        <input type="file" id="file-upload" class="hidden" accept=".csv,.xlsx,.xls,.pdf,.json,.txt" onchange="handleFileUpload(event)">
                     </label>
                 </div>
             </header>
+
+            <!-- Status Banner (Shows live feedback when files/sheets load) -->
+            <div id="status-banner" class="hidden mx-8 mt-6 px-4 py-3 rounded-xl border border-brand-lime/40 bg-brand-light/90 flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-brand-lime animate-ping"></span>
+                    <span id="status-banner-text" class="font-medium text-white"></span>
+                </div>
+                <button onclick="document.getElementById('status-banner').classList.add('hidden')" class="text-gray-400 hover:text-white font-bold">✕</button>
+            </div>
 
             <!-- Dynamic View Container -->
             <div class="p-8 max-w-7xl mx-auto w-full space-y-8">
@@ -123,9 +143,9 @@
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 </span>
                             </div>
-                            <h3 id="metric-revenue" class="text-3xl font-extrabold text-white mt-3">$148,250</h3>
-                            <p class="text-xs text-emerald-400 mt-2 flex items-center gap-1 font-semibold">
-                                <span>↑ +14.2%</span> vs last quarter
+                            <h3 id="metric-revenue" class="text-3xl font-extrabold text-white mt-3">$236,450</h3>
+                            <p id="sub-revenue" class="text-xs text-emerald-400 mt-2 flex items-center gap-1 font-semibold">
+                                <span>↑ +14.2%</span> across loaded records
                             </p>
                         </div>
 
@@ -138,8 +158,8 @@
                                 </span>
                             </div>
                             <h3 id="metric-sales" class="text-3xl font-extrabold text-white mt-3">1,420 units</h3>
-                            <p class="text-xs text-blue-400 mt-2 flex items-center gap-1 font-semibold">
-                                <span>↑ +8.5%</span> active order growth
+                            <p id="sub-sales" class="text-xs text-blue-400 mt-2 flex items-center gap-1 font-semibold">
+                                <span>↑ +8.5%</span> active order volume
                             </p>
                         </div>
 
@@ -151,23 +171,23 @@
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 </span>
                             </div>
-                            <h3 id="metric-net-income" class="text-3xl font-extrabold text-white mt-3">$42,800</h3>
-                            <p class="text-xs text-amber-400 mt-2 flex items-center gap-1 font-semibold">
-                                <span>⚠ -3.1%</span> margin squeeze warning
+                            <h3 id="metric-net-income" class="text-3xl font-extrabold text-white mt-3">$70,300</h3>
+                            <p id="sub-net-income" class="text-xs text-amber-400 mt-2 flex items-center gap-1 font-semibold">
+                                <span>Margin:</span> 29.7% net profit margin
                             </p>
                         </div>
 
-                        <!-- Card 4: Last Month's Sales -->
+                        <!-- Card 4: Last Period Sales -->
                         <div class="bg-brand-card border border-brand-border rounded-2xl p-5 shadow-sm hover:border-brand-lime/40 transition-all">
                             <div class="flex items-center justify-between">
-                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Last Month's Sales</p>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Latest Period Revenue</p>
                                 <span class="p-2 rounded-lg bg-purple-500/10 text-purple-400">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                                 </span>
                             </div>
-                            <h3 id="metric-last-month" class="text-3xl font-extrabold text-white mt-3">$38,100</h3>
+                            <h3 id="metric-last-month" class="text-3xl font-extrabold text-white mt-3">$52,100</h3>
                             <p class="text-xs text-emerald-400 mt-2 flex items-center gap-1 font-semibold">
-                                <span>↑ Stable</span> run rate
+                                <span>↑ Most recent</span> recorded period
                             </p>
                         </div>
 
@@ -179,16 +199,16 @@
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
                                 </span>
                             </div>
-                            <h3 id="metric-promo-spend" class="text-3xl font-extrabold text-white mt-3">$14,500</h3>
-                            <p class="text-xs text-rose-400 mt-2 flex items-center gap-1 font-semibold">
-                                <span>⚠ Low ROI</span> detected (1.8x)
+                            <h3 id="metric-promo-spend" class="text-3xl font-extrabold text-white mt-3">$21,800</h3>
+                            <p id="sub-promo-roi" class="text-xs text-rose-400 mt-2 flex items-center gap-1 font-semibold">
+                                <span>ROI Ratio:</span> 10.8x return on spend
                             </p>
                         </div>
 
-                        <!-- Card 6: Monthly Growth Rate -->
+                        <!-- Card 6: Period Growth Rate -->
                         <div class="bg-brand-card border border-brand-border rounded-2xl p-5 shadow-sm hover:border-brand-lime/40 transition-all">
                             <div class="flex items-center justify-between">
-                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Monthly Growth Rate</p>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Period Growth Rate</p>
                                 <span class="p-2 rounded-lg bg-cyan-500/10 text-cyan-400">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
                                 </span>
@@ -225,11 +245,11 @@
                             <div class="h-48 relative my-auto">
                                 <canvas id="segmentDoughnutChart"></canvas>
                             </div>
-                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-brand-border text-xs">
+                            <div id="segment-legend" class="grid grid-cols-2 gap-2 pt-2 border-t border-brand-border text-xs">
                                 <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-brand-lime"></span><span class="text-gray-300">Enterprise (45%)</span></div>
                                 <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span><span class="text-gray-300">SMB (30%)</span></div>
                                 <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span><span class="text-gray-300">Starter (15%)</span></div>
-                                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="text-gray-300">Churned (10%)</span></div>
+                                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="text-gray-300">Other (10%)</span></div>
                             </div>
                         </div>
                     </div>
@@ -246,8 +266,8 @@
                                 <p class="text-xs text-gray-300 mt-1">Select a detected business bottleneck to run the diagnostic scan and generate an automated step-by-step resolution plan.</p>
                             </div>
                             <button onclick="runDiagnosticScan()" class="px-5 py-2.5 bg-brand-lime hover:bg-[#a6ec2b] text-brand-dark text-xs font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                Run Full Diagnostic Scan
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                Scan Active Dataset
                             </button>
                         </div>
 
@@ -290,9 +310,7 @@
 
                             <div class="space-y-4">
                                 <h5 class="text-xs font-bold uppercase tracking-wider text-gray-400">Automated Step-by-Step Action Plan</h5>
-                                <div id="diagnostic-steps" class="space-y-3">
-                                    <!-- Dynamic Steps Will Be Injected Here -->
-                                </div>
+                                <div id="diagnostic-steps" class="space-y-3"></div>
                             </div>
                         </div>
                     </div>
@@ -343,32 +361,32 @@
                                     <thead class="bg-brand-light text-gray-300 uppercase tracking-wider">
                                         <tr>
                                             <th class="p-3 rounded-l-lg">Segment Name</th>
-                                            <th class="p-3">Active Users</th>
-                                            <th class="p-3">Avg Order Value</th>
-                                            <th class="p-3">Retention Rate</th>
+                                            <th class="p-3">Records</th>
+                                            <th class="p-3">Total Revenue</th>
+                                            <th class="p-3">Avg Net Income</th>
                                             <th class="p-3 rounded-r-lg">Status</th>
                                         </tr>
                                     </thead>
-                                    <tbody class="divide-y divide-brand-border text-gray-300">
+                                    <tbody id="segment-matrix-body" class="divide-y divide-brand-border text-gray-300">
                                         <tr>
                                             <td class="p-3 font-semibold text-white">Enterprise Tier</td>
-                                            <td class="p-3">340</td>
-                                            <td class="p-3">$1,250</td>
-                                            <td class="p-3">96.2%</td>
+                                            <td class="p-3">2</td>
+                                            <td class="p-3">$97,100</td>
+                                            <td class="p-3">$14,700</td>
                                             <td class="p-3"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 font-bold rounded">Optimal</span></td>
                                         </tr>
                                         <tr>
                                             <td class="p-3 font-semibold text-white">SMB Growth Tier</td>
-                                            <td class="p-3">680</td>
-                                            <td class="p-3">$480</td>
-                                            <td class="p-3">88.5%</td>
+                                            <td class="p-3">2</td>
+                                            <td class="p-3">$93,000</td>
+                                            <td class="p-3">$13,850</td>
                                             <td class="p-3"><span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 font-bold rounded">Stable</span></td>
                                         </tr>
                                         <tr>
                                             <td class="p-3 font-semibold text-white">Starter Tier</td>
-                                            <td class="p-3">400</td>
-                                            <td class="p-3">$140</td>
-                                            <td class="p-3">72.0%</td>
+                                            <td class="p-3">1</td>
+                                            <td class="p-3">$46,350</td>
+                                            <td class="p-3">$13,200</td>
                                             <td class="p-3"><span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 font-bold rounded">Review</span></td>
                                         </tr>
                                     </tbody>
@@ -384,7 +402,7 @@
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div>
                                 <h3 class="font-bold text-white text-base">Raw Data Records Explorer</h3>
-                                <p class="text-xs text-gray-400">Search and filter imported financial and operational records</p>
+                                <p id="explorer-subtitle" class="text-xs text-gray-400">Search and filter imported financial and operational records (5 records loaded)</p>
                             </div>
                             <div class="relative">
                                 <input type="text" id="data-search" oninput="filterDataTable()" placeholder="Search records..." class="bg-brand-dark text-xs text-white border border-brand-border rounded-xl px-4 py-2 pl-9 w-64 focus:outline-none focus:border-brand-lime">
@@ -404,9 +422,7 @@
                                         <th class="p-3.5">Segment Tier</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-brand-border text-gray-300" id="raw-table-body">
-                                    <!-- Injected via JS -->
-                                </tbody>
+                                <tbody class="divide-y divide-brand-border text-gray-300" id="raw-table-body"></tbody>
                             </table>
                         </div>
                     </div>
@@ -416,20 +432,41 @@
         </main>
     </div>
 
+    <!-- Google Sheets URL Modal -->
+    <div id="gsheet-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-brand-card border border-brand-border rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <span class="text-emerald-400">📊</span> Import from Google Sheets
+                </h3>
+                <button onclick="closeGoogleSheetModal()" class="text-gray-400 hover:text-white font-bold">✕</button>
+            </div>
+            <p class="text-xs text-gray-300 leading-relaxed">
+                Paste your Google Sheets link below. Make sure sharing is set to <strong class="text-brand-lime">"Anyone with the link can view"</strong> so Reflex Rise can read the spreadsheet rows.
+            </p>
+            <input type="url" id="gsheet-url-input" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full bg-brand-dark border border-brand-border rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-brand-lime">
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeGoogleSheetModal()" class="px-4 py-2 rounded-lg text-xs font-semibold text-gray-300 hover:bg-brand-light">Cancel</button>
+                <button onclick="importFromGoogleSheet()" id="gsheet-submit-btn" class="px-4 py-2 rounded-lg text-xs font-bold bg-brand-lime text-brand-dark hover:bg-[#a6ec2b]">Fetch & Analyze Sheet</button>
+            </div>
+        </div>
+    </div>
+
     <!-- JavaScript Application Logic -->
     <script>
-        // State Management
         let currentActiveTab = 'dashboard';
         let mainChartInstance = null;
         let segmentChartInstance = null;
 
-        const sampleRecords = [
-            { id: "REC-101", period: "Q4 2026 - Month 3", revenue: "$52,100", income: "$15,400", promo: "$5,200", segment: "Enterprise" },
-            { id: "REC-102", period: "Q4 2026 - Month 2", revenue: "$49,800", income: "$14,200", promo: "$4,900", segment: "SMB Growth" },
-            { id: "REC-103", period: "Q4 2026 - Month 1", revenue: "$46,350", income: "$13,200", promo: "$4,400", segment: "Starter" },
-            { id: "REC-104", period: "Q3 2026 - Month 3", revenue: "$45,000", income: "$14,000", promo: "$3,800", segment: "Enterprise" },
-            { id: "REC-105", period: "Q3 2026 - Month 2", revenue: "$43,200", income: "$13,500", promo: "$3,500", segment: "SMB Growth" }
+        const defaultRecords = [
+            { id: "REC-101", period: "Q4 2026 - Month 3", revenue: 52100, income: 15400, promo: 5200, units: 340, segment: "Enterprise" },
+            { id: "REC-102", period: "Q4 2026 - Month 2", revenue: 49800, income: 14200, promo: 4900, units: 310, segment: "SMB Growth" },
+            { id: "REC-103", period: "Q4 2026 - Month 1", revenue: 46350, income: 13200, promo: 4400, units: 280, segment: "Starter" },
+            { id: "REC-104", period: "Q3 2026 - Month 3", revenue: 45000, income: 14000, promo: 3800, units: 255, segment: "Enterprise" },
+            { id: "REC-105", period: "Q3 2026 - Month 2", revenue: 43200, income: 13500, promo: 3500, units: 235, segment: "SMB Growth" }
         ];
+
+        let activeRecords = [...defaultRecords];
 
         const actionPlans = {
             promo: {
@@ -474,6 +511,306 @@
             }
         };
 
+        // Helper: Show non-blocking status banner
+        function showBanner(msg, isError = false) {
+            const banner = document.getElementById('status-banner');
+            const text = document.getElementById('status-banner-text');
+            banner.classList.remove('hidden', 'border-brand-lime/40', 'border-rose-500/50');
+            banner.classList.add(isError ? 'border-rose-500/50' : 'border-brand-lime/40');
+            text.innerText = msg;
+        }
+
+        // Helper: Clean numeric strings ($52,100 -> 52100)
+        function parseNumber(val) {
+            if (typeof val === 'number') return val;
+            if (!val) return 0;
+            const cleaned = String(val).replace(/[^0-9.-]+/g, '');
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function formatCurrency(num) {
+            return '$' + Math.round(num).toLocaleString('en-US');
+        }
+
+        // Normalize arbitrary spreadsheet/CSV/PDF rows into Reflex Rise records
+        function normalizeRows(rawRows) {
+            if (!rawRows || !rawRows.length) return [];
+
+            return rawRows.map((row, index) => {
+                // Create lowercase key lookup map
+                const lowerMap = {};
+                Object.keys(row).forEach(k => {
+                    lowerMap[k.trim().toLowerCase()] = row[k];
+                });
+
+                const findVal = (keywords) => {
+                    for (const kw of keywords) {
+                        for (const key of Object.keys(lowerMap)) {
+                            if (key.includes(kw) && lowerMap[key] !== '' && lowerMap[key] !== null && lowerMap[key] !== undefined) {
+                                return lowerMap[key];
+                            }
+                        }
+                    }
+                    return null;
+                };
+
+                const idVal = findVal(['id', 'record', 'order', 'invoice', 'sku']) || `REC-${101 + index}`;
+                const periodVal = findVal(['period', 'date', 'month', 'quarter', 'time', 'year', 'day']) || `Period ${index + 1}`;
+                const revRaw = findVal(['revenue', 'sales', 'total', 'amount', 'gross', 'price']);
+                const incRaw = findVal(['income', 'profit', 'net', 'margin', 'earnings']);
+                const promoRaw = findVal(['promo', 'ad', 'marketing', 'spend', 'cost', 'expense']);
+                const unitsRaw = findVal(['unit', 'qty', 'quantity', 'volume', 'count', 'orders']);
+                const segVal = findVal(['segment', 'tier', 'category', 'plan', 'customer', 'type', 'region']) || 'General';
+
+                // Fallback: if no named columns matched, grab numeric values in order
+                const numericCols = Object.values(row).map(parseNumber).filter(n => n > 0);
+                const revenue = revRaw !== null ? parseNumber(revRaw) : (numericCols[0] || 0);
+                const income = incRaw !== null ? parseNumber(incRaw) : (numericCols[1] || Math.round(revenue * 0.28));
+                const promo = promoRaw !== null ? parseNumber(promoRaw) : (numericCols[2] || Math.round(revenue * 0.09));
+                const units = unitsRaw !== null ? parseNumber(unitsRaw) : Math.max(1, Math.round(revenue / 150));
+
+                return {
+                    id: String(idVal),
+                    period: String(periodVal),
+                    revenue,
+                    income,
+                    promo,
+                    units,
+                    segment: String(segVal)
+                };
+            }).filter(r => r.revenue > 0 || r.income > 0 || r.promo > 0);
+        }
+
+        // Master Dashboard Refresh Function
+        function applyDataset(records, sourceName) {
+            if (!records || records.length === 0) {
+                showBanner(`Could not find valid financial numbers in "${sourceName}". Make sure your file has columns like Revenue, Net Income, or Sales.`, true);
+                return;
+            }
+
+            activeRecords = records;
+
+            // Update sidebar source badge
+            document.getElementById('active-source-label').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-brand-lime animate-pulse"></span> ${sourceName}`;
+
+            // Calculate KPI totals
+            const totalRev = records.reduce((sum, r) => sum + r.revenue, 0);
+            const totalUnits = records.reduce((sum, r) => sum + r.units, 0);
+            const totalIncome = records.reduce((sum, r) => sum + r.income, 0);
+            const totalPromo = records.reduce((sum, r) => sum + r.promo, 0);
+            const latestRev = records[0].revenue;
+            const prevRev = records.length > 1 ? records[1].revenue : latestRev;
+            const growthPct = prevRev > 0 ? (((latestRev - prevRev) / prevRev) * 100).toFixed(1) : '0.0';
+            const marginPct = totalRev > 0 ? ((totalIncome / totalRev) * 100).toFixed(1) : '0.0';
+            const roiRatio = totalPromo > 0 ? (totalRev / totalPromo).toFixed(1) : 'N/A';
+
+            // Update KPI Cards
+            document.getElementById('metric-revenue').innerText = formatCurrency(totalRev);
+            document.getElementById('sub-revenue').innerHTML = `<span>✓ ${records.length} records</span> parsed from ${sourceName}`;
+            document.getElementById('metric-sales').innerText = `${Math.round(totalUnits).toLocaleString()} units`;
+            document.getElementById('metric-net-income').innerText = formatCurrency(totalIncome);
+            document.getElementById('sub-net-income').innerHTML = `<span>Margin:</span> ${marginPct}% net profit margin`;
+            document.getElementById('metric-last-month').innerText = formatCurrency(latestRev);
+            document.getElementById('metric-promo-spend').innerText = formatCurrency(totalPromo);
+            document.getElementById('sub-promo-roi').innerHTML = `<span>ROI Ratio:</span> ${roiRatio}x return on spend`;
+            document.getElementById('metric-growth').innerText = `${growthPct >= 0 ? '+' : ''}${growthPct}%`;
+
+            // Update Raw Data Explorer Table
+            renderRawTable(activeRecords);
+            document.getElementById('explorer-subtitle').innerText = `Showing ${activeRecords.length} imported records from ${sourceName}`;
+
+            // Update Main Trend Chart
+            if (mainChartInstance) {
+                const chronological = [...records].slice(0, 12).reverse();
+                mainChartInstance.data.labels = chronological.map(r => r.period);
+                mainChartInstance.data.datasets[0].data = chronological.map(r => r.revenue);
+                mainChartInstance.data.datasets[1].data = chronological.map(r => r.promo);
+                mainChartInstance.update();
+            }
+
+            // Update Segment Doughnut & Matrix
+            const segTotals = {};
+            records.forEach(r => {
+                segTotals[r.segment] = (segTotals[r.segment] || 0) + r.revenue;
+            });
+            const segLabels = Object.keys(segTotals);
+            const segValues = Object.values(segTotals);
+            const colors = ['#b8fb3c', '#34d399', '#22d3ee', '#fbbf24', '#a78bfa', '#f43f5e'];
+
+            if (segmentChartInstance) {
+                segmentChartInstance.data.labels = segLabels;
+                segmentChartInstance.data.datasets[0].data = segValues;
+                segmentChartInstance.data.datasets[0].backgroundColor = segLabels.map((_, i) => colors[i % colors.length]);
+                segmentChartInstance.update();
+            }
+
+            const legendEl = document.getElementById('segment-legend');
+            legendEl.innerHTML = segLabels.slice(0, 4).map((lbl, i) => {
+                const pct = totalRev > 0 ? Math.round((segTotals[lbl] / totalRev) * 100) : 0;
+                return `<div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${colors[i % colors.length]}"></span><span class="text-gray-300 truncate">${lbl} (${pct}%)</span></div>`;
+            }).join('');
+
+            // Update Segment Matrix Table
+            const segBody = document.getElementById('segment-matrix-body');
+            segBody.innerHTML = segLabels.map(lbl => {
+                const segRows = records.filter(r => r.segment === lbl);
+                const sRev = segRows.reduce((s, r) => s + r.revenue, 0);
+                const sAvgInc = segRows.reduce((s, r) => s + r.income, 0) / segRows.length;
+                return `
+                    <tr>
+                        <td class="p-3 font-semibold text-white">${lbl}</td>
+                        <td class="p-3">${segRows.length}</td>
+                        <td class="p-3">${formatCurrency(sRev)}</td>
+                        <td class="p-3">${formatCurrency(sAvgInc)}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 font-bold rounded">Active</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Auto-select most relevant diagnostic issue
+            if (totalPromo > 0 && totalRev / totalPromo < 4) {
+                selectDiagnosticProblem('promo');
+            } else if (totalRev > 0 && totalIncome / totalRev < 0.2) {
+                selectDiagnosticProblem('margin');
+            } else if (parseFloat(growthPct) < 0) {
+                selectDiagnosticProblem('slump');
+            }
+
+            showBanner(`Loaded "${sourceName}" (${records.length} records). Total Revenue: ${formatCurrency(totalRev)} | Net Income: ${formatCurrency(totalIncome)}`);
+        }
+
+        // Parse PDF using PDF.js
+        async function parsePDFFile(arrayBuffer) {
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            let fullLines = [];
+
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const textContent = await page.getTextContent();
+                
+                // Group text items by Y-coordinate into lines
+                const lineMap = {};
+                textContent.items.forEach(item => {
+                    const y = Math.round(item.transform[5]);
+                    if (!lineMap[y]) lineMap[y] = [];
+                    lineMap[y].push({ x: item.transform[4], str: item.str });
+                });
+
+                const sortedYs = Object.keys(lineMap).sort((a, b) => b - a);
+                sortedYs.forEach(y => {
+                    const lineText = lineMap[y].sort((a, b) => a.x - b.x).map(i => i.str).join(' ').trim();
+                    if (lineText) fullLines.push(lineText);
+                });
+            }
+
+            // Extract lines containing currency or numeric columns
+            const extractedRows = [];
+            fullLines.forEach((line, idx) => {
+                const numbers = line.match(/\$?\s?\d{1,3}(?:,\d{3})*(?:\.\d+)?/g);
+                if (numbers && numbers.length >= 2) {
+                    const cleanNums = numbers.map(parseNumber).filter(n => n > 0);
+                    if (cleanNums.length >= 1) {
+                        const labelMatch = line.replace(/\$?\s?\d{1,3}(?:,\d{3})*(?:\.\d+)?/g, '').trim();
+                        extractedRows.push({
+                            id: `PDF-${idx + 1}`,
+                            period: labelMatch.slice(0, 28) || `Page Row ${idx + 1}`,
+                            revenue: cleanNums[0],
+                            income: cleanNums[1] || Math.round(cleanNums[0] * 0.28),
+                            promo: cleanNums[2] || Math.round(cleanNums[0] * 0.08),
+                            units: Math.max(1, Math.round(cleanNums[0] / 150)),
+                            segment: 'PDF Report'
+                        });
+                    }
+                }
+            });
+
+            return extractedRows;
+        }
+
+        // File Upload Handler (Excel, CSV, JSON, PDF)
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const ext = file.name.split('.').pop().toLowerCase();
+            showBanner(`Processing "${file.name}"...`);
+
+            try {
+                if (ext === 'pdf') {
+                    const buffer = await file.arrayBuffer();
+                    const pdfRecords = await parsePDFFile(buffer);
+                    applyDataset(pdfRecords, file.name);
+                } else if (ext === 'json') {
+                    const text = await file.text();
+                    const parsed = JSON.parse(text);
+                    const arr = Array.isArray(parsed) ? parsed : (parsed.records || parsed.data || [parsed]);
+                    applyDataset(normalizeRows(arr), file.name);
+                } else {
+                    // Handles .csv, .xlsx, .xls, .txt via SheetJS
+                    const buffer = await file.arrayBuffer();
+                    const workbook = XLSX.read(buffer, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+                    applyDataset(normalizeRows(jsonRows), file.name);
+                }
+            } catch (err) {
+                console.error(err);
+                showBanner(`Error reading "${file.name}": ${err.message}`, true);
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        // Google Sheets Modal & Importer
+        function openGoogleSheetModal() {
+            document.getElementById('gsheet-modal').classList.remove('hidden');
+        }
+
+        function closeGoogleSheetModal() {
+            document.getElementById('gsheet-modal').classList.add('hidden');
+        }
+
+        async function importFromGoogleSheet() {
+            const urlInput = document.getElementById('gsheet-url-input').value.trim();
+            const match = urlInput.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+
+            if (!match) {
+                showBanner('Invalid Google Sheets URL. Please paste a full link containing /spreadsheets/d/...', true);
+                closeGoogleSheetModal();
+                return;
+            }
+
+            const sheetId = match[1];
+            const gidMatch = urlInput.match(/gid=(\d+)/);
+            const gid = gidMatch ? gidMatch[1] : '0';
+            const csvExportUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
+
+            const btn = document.getElementById('gsheet-submit-btn');
+            btn.innerText = 'Fetching...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(csvExportUrl);
+                if (!response.ok) {
+                    throw new Error('Could not access sheet. Make sure sharing is set to "Anyone with the link can view".');
+                }
+                const csvText = await response.text();
+                const workbook = XLSX.read(csvText, { type: 'string' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                closeGoogleSheetModal();
+                applyDataset(normalizeRows(jsonRows), 'Google Sheet');
+            } catch (err) {
+                closeGoogleSheetModal();
+                showBanner(err.message, true);
+            } finally {
+                btn.innerText = 'Fetch & Analyze Sheet';
+                btn.disabled = false;
+            }
+        }
+
         // Tab Switching Logic
         function switchTab(tabId) {
             currentActiveTab = tabId;
@@ -503,21 +840,22 @@
                 initCharts();
             }
             if (tabId === 'explorer') {
-                renderRawTable(sampleRecords);
+                renderRawTable(activeRecords);
             }
         }
 
         // Initialize Chart.js Visualizations
         function initCharts() {
             const ctxMain = document.getElementById('mainTrendChart').getContext('2d');
+            const chronological = [...activeRecords].reverse();
             mainChartInstance = new Chart(ctxMain, {
                 type: 'line',
                 data: {
-                    labels: ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6'],
+                    labels: chronological.map(r => r.period),
                     datasets: [
                         {
                             label: 'Revenue ($)',
-                            data: [32000, 38000, 42000, 41000, 48000, 52100],
+                            data: chronological.map(r => r.revenue),
                             borderColor: '#b8fb3c',
                             backgroundColor: 'rgba(184, 251, 60, 0.1)',
                             borderWidth: 3,
@@ -526,7 +864,7 @@
                         },
                         {
                             label: 'Promotion Spend ($)',
-                            data: [11000, 12500, 14000, 13500, 14200, 14500],
+                            data: chronological.map(r => r.promo),
                             borderColor: '#f43f5e',
                             backgroundColor: 'rgba(244, 63, 94, 0.1)',
                             borderWidth: 2,
@@ -551,10 +889,10 @@
             segmentChartInstance = new Chart(ctxSeg, {
                 type: 'doughnut',
                 data: {
-                    labels: ['Enterprise', 'SMB', 'Starter', 'Churned'],
+                    labels: ['Enterprise', 'SMB Growth', 'Starter'],
                     datasets: [{
-                        data: [45, 30, 15, 10],
-                        backgroundColor: ['#b8fb3c', '#34d399', '#22d3ee', '#fbbf24'],
+                        data: [97100, 93000, 46350],
+                        backgroundColor: ['#b8fb3c', '#34d399', '#22d3ee'],
                         borderWidth: 0
                     }]
                 },
@@ -608,8 +946,20 @@
         }
 
         function runDiagnosticScan() {
-            alert("Diagnostic Scan Complete: 4 operational indicators verified. High promotion spend highlighted for immediate action.");
-            selectDiagnosticProblem('promo');
+            const totalRev = activeRecords.reduce((s, r) => s + r.revenue, 0);
+            const totalInc = activeRecords.reduce((s, r) => s + r.income, 0);
+            const totalPromo = activeRecords.reduce((s, r) => s + r.promo, 0);
+
+            if (totalPromo > 0 && totalRev / totalPromo < 5) {
+                selectDiagnosticProblem('promo');
+                showBanner('Diagnostic Scan Complete: Low Promotion ROI detected across active dataset.');
+            } else if (totalRev > 0 && totalInc / totalRev < 0.25) {
+                selectDiagnosticProblem('margin');
+                showBanner('Diagnostic Scan Complete: Profit margin compression detected (<25% net margin).');
+            } else {
+                selectDiagnosticProblem('churn');
+                showBanner('Diagnostic Scan Complete: Financials healthy. Monitoring segment retention.');
+            }
         }
 
         // Raw Data Explorer Table Rendering
@@ -621,9 +971,9 @@
                 tr.innerHTML = `
                     <td class="p-3.5 font-semibold text-white">${row.id}</td>
                     <td class="p-3.5">${row.period}</td>
-                    <td class="p-3.5 text-emerald-400 font-semibold">${row.revenue}</td>
-                    <td class="p-3.5 text-white">${row.income}</td>
-                    <td class="p-3.5 text-rose-400">${row.promo}</td>
+                    <td class="p-3.5 text-emerald-400 font-semibold">${formatCurrency(row.revenue)}</td>
+                    <td class="p-3.5 text-white">${formatCurrency(row.income)}</td>
+                    <td class="p-3.5 text-rose-400">${formatCurrency(row.promo)}</td>
                     <td class="p-3.5"><span class="px-2 py-0.5 bg-brand-lime/20 text-brand-lime font-bold rounded">${row.segment}</span></td>
                 `;
                 tbody.appendChild(tr);
@@ -632,7 +982,7 @@
 
         function filterDataTable() {
             const query = document.getElementById('data-search').value.toLowerCase();
-            const filtered = sampleRecords.filter(r => 
+            const filtered = activeRecords.filter(r => 
                 r.id.toLowerCase().includes(query) || 
                 r.period.toLowerCase().includes(query) || 
                 r.segment.toLowerCase().includes(query)
@@ -641,24 +991,19 @@
         }
 
         function loadSampleData() {
-            alert("Q4 Dataset loaded successfully! Metrics and charts refreshed.");
-            document.getElementById('metric-revenue').innerText = "$162,400";
-            document.getElementById('metric-sales').innerText = "1,580 units";
-            document.getElementById('metric-net-income').innerText = "$48,200";
-        }
-
-        function handleFileUpload(event) {
-            const file = event.target.files[0];
-            if (file) {
-                alert(`File "${file.name}" uploaded and parsed successfully!`);
-            }
+            const q4Boosted = defaultRecords.map(r => ({
+                ...r,
+                revenue: Math.round(r.revenue * 1.12),
+                income: Math.round(r.income * 1.15)
+            }));
+            applyDataset(q4Boosted, 'Q4 Boosted Dataset');
         }
 
         // Initialize on load
         window.onload = function() {
             initCharts();
             selectDiagnosticProblem('promo');
-            renderRawTable(sampleRecords);
+            renderRawTable(activeRecords);
         };
     </script>
 </body>
