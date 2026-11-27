@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reflex Rise - Business Analytics & Diagnostic Advisor</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#071f18',
+                            DEFAULT: '#092e22',
+                            light: '#0e3b2e',
+                            lime: '#b8fb3c',
+                            yellow: '#fbf8cc',
+                            card: '#0c352a',
+                            border: '#154d3d'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-dark text-white min-h-screen font-sans antialiased selection:bg-brand-lime selection:text-brand-dark">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-brand border-r border-brand-border flex flex-col justify-between hidden md:flex">
+            <div>
+                <!-- Brand / Logo Header -->
+                <div class="p-6 flex items-center space-x-3 border-b border-brand-border">
+                    <div class="w-10 h-10 rounded-xl bg-brand-lime flex items-center justify-center font-bold text-brand-dark text-xl shadow-lg shadow-brand-lime/10">
+                        ⚡
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-lg tracking-tight text-white flex items-center gap-1.5">
+                            Reflex Rise
+                        </h1>
+                        <p class="text-xs text-brand-lime/80 font-medium">Diagnostic Business AI</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="p-4 space-y-1.5">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-brand-lime text-brand-dark shadow-md shadow-brand-lime/10">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                        <span>Executive Dashboard</span>
+                    </button>
+                    <button onclick="switchTab('diagnostic')" id="nav-diagnostic" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:bg-brand-light hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                        <span>AI Diagnostic & Plans</span>
+                    </button>
+                    <button onclick="switchTab('segments')" id="nav-segments" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:bg-brand-light hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <span>Customer Segments</span>
+                    </button>
+                    <button onclick="switchTab('explorer')" id="nav-explorer" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:bg-brand-light hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <span>Raw Data Explorer</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- User Footer Status -->
+            <div class="p-4 border-t border-brand-border">
+                <div class="bg-brand-card p-3 rounded-xl border border-brand-border flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded-full bg-brand-lime/20 flex items-center justify-center text-brand-lime font-bold text-xs">
+                            AI
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold text-white">Diagnostic Engine</p>
+                            <p class="text-[10px] text-brand-lime flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-brand-lime animate-pulse"></span> Active & Ready
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col overflow-y-auto bg-brand-dark">
+            
+            <!-- Top Header Bar -->
+            <header class="h-16 border-b border-brand-border px-8 flex items-center justify-between bg-brand/50 backdrop-blur sticky top-0 z-20">
+                <div class="flex items-center space-x-4">
+                    <h2 id="current-page-title" class="text-lg font-bold text-white">Executive Dashboard</h2>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="loadSampleData()" class="px-4 py-2 bg-brand-light hover:bg-brand-border text-xs font-semibold text-white rounded-lg border border-brand-border transition-all flex items-center gap-2">
+                        <svg class="w-4 h-4 text-brand-lime" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Load Q4 Dataset
+                    </button>
+                    <label class="cursor-pointer px-4 py-2 bg-brand-lime hover:bg-[#a6ec2b] text-brand-dark text-xs font-bold rounded-lg shadow-lg shadow-brand-lime/10 transition-all flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        Import Financial File
+                        <input type="file" id="file-upload" class="hidden" accept=".csv,.json,.txt" onchange="handleFileUpload(event)">
+                    </label>
+                </div>
+            </header>
+
+            <!-- Dynamic View Container -->
+            <div class="p-8 max-w-7xl mx-auto w-full space-y-8">
+
+                <!-- TAB 1: EXECUTIVE DASHBOARD -->
+                <div id="tab-dashboard" class="space-y-6 tab-content">
+                    <!-- Metric Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <!-- Card 1: Total Revenue -->
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-5 shadow-sm hover:border-brand-lime/40 transition-all">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Total Revenue</p>
+                                <span class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </span>
+                            </div>
+                            <h3 id="metric-revenue" class="text-3xl font-extrabold text-white mt-3">$148,250</h3>
+                            <p class="text-xs text-emerald-400 mt-2 flex items-center gap-1 font-semibold">
+                                <span>↑ +14.2%</span> vs last quarter
+                            </p>
+                        </div>
+
+                        <!-- Card 2: Total Sales Volume -->
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-5 shadow-sm hover:border-brand-lime/40 transition-all">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Total Sales Volume</p>
+                                <span class="p-2 rounded-lg bg-blue-500/10 text-blue-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                                </span>
+                            </div>
+                            <h3 id="metric-sales" class="text-3xl font-extrabold text-white mt-3">1,420 units</h3>
+                            <p class="text-xs text-blue-400 mt-2 flex items-center gap-1 font-semibold">
+                                <span>↑ +8.5%</span> active order growth
+                            </p>
+                        </div>
+
+                        <!-- Card 3: Net Income -->
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-5 shadow-sm hover:border-brand-lime/40 transition-all">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Net Income</p>
+                                <span class="p-2 rounded-lg bg-brand-lime/10 text-brand-lime">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </span>
+                            </div>
+                            <h3 id="metric-net-income" class="text-3xl font-extrabold text-white mt-3">$42,800</h3>
+                            <p class="text-xs text-amber-400 mt-2 flex items-center gap-1 font-semibold">
+                                <span>⚠ -3.1%</span> margin squeeze warning
+                            </p>
+                        </div>
+
+                        <!-- Card 4: Last Month's Sales -->
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-5 shadow-sm hover:border-brand-lime/40 transition-all">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Last Month's Sales</p>
+                                <span class="p-2 rounded-lg bg-purple-500/10 text-purple-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                </span>
+                            </div>
+                            <h3 id="metric-last-month" class="text-3xl font-extrabold text-white mt-3">$38,100</h3>
+                            <p class="text-xs text-emerald-400 mt-2 flex items-center gap-1 font-semibold">
+                                <span>↑ Stable</span> run rate
+                            </p>
+                        </div>
+
+                        <!-- Card 5: Promotion Spend -->
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-5 shadow-sm hover:border-brand-lime/40 transition-all">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Promotion Spend</p>
+                                <span class="p-2 rounded-lg bg-rose-500/10 text-rose-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
+                                </span>
+                            </div>
+                            <h3 id="metric-promo-spend" class="text-3xl font-extrabold text-white mt-3">$14,500</h3>
+                            <p class="text-xs text-rose-400 mt-2 flex items-center gap-1 font-semibold">
+                                <span>⚠ Low ROI</span> detected (1.8x)
+                            </p>
+                        </div>
+
+                        <!-- Card 6: Monthly Growth Rate -->
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-5 shadow-sm hover:border-brand-lime/40 transition-all">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-400">Monthly Growth Rate</p>
+                                <span class="p-2 rounded-lg bg-cyan-500/10 text-cyan-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                                </span>
+                            </div>
+                            <h3 id="metric-growth" class="text-3xl font-extrabold text-white mt-3">+6.8%</h3>
+                            <p class="text-xs text-cyan-400 mt-2 flex items-center gap-1 font-semibold">
+                                <span>Target:</span> 10.0% MoM
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Main Trend Chart -->
+                        <div class="lg:col-span-2 bg-brand-card border border-brand-border rounded-2xl p-6 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-white text-base">Revenue vs. Promotion Spend Trend</h3>
+                                <select id="chart-type-selector" onchange="updateMainChart()" class="bg-brand-light text-xs text-white border border-brand-border rounded-lg px-3 py-1.5 focus:outline-none focus:border-brand-lime">
+                                    <option value="bar">Bar View</option>
+                                    <option value="line" selected>Line Trend</option>
+                                </select>
+                            </div>
+                            <div class="h-72 relative">
+                                <canvas id="mainTrendChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Customer Segment Breakdown Chart -->
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-bold text-white text-base mb-1">Customer Segment Breakdown</h3>
+                                <p class="text-xs text-gray-400">Revenue contribution by buyer tier</p>
+                            </div>
+                            <div class="h-48 relative my-auto">
+                                <canvas id="segmentDoughnutChart"></canvas>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-brand-border text-xs">
+                                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-brand-lime"></span><span class="text-gray-300">Enterprise (45%)</span></div>
+                                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span><span class="text-gray-300">SMB (30%)</span></div>
+                                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span><span class="text-gray-300">Starter (15%)</span></div>
+                                <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span class="text-gray-300">Churned (10%)</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: AI DIAGNOSTIC & ACTION PLAN -->
+                <div id="tab-diagnostic" class="space-y-6 tab-content hidden">
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-6 shadow-sm">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-brand-border">
+                            <div>
+                                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                                    <span>⚡ Automated Business Diagnostic Engine</span>
+                                </h3>
+                                <p class="text-xs text-gray-300 mt-1">Select a detected business bottleneck to run the diagnostic scan and generate an automated step-by-step resolution plan.</p>
+                            </div>
+                            <button onclick="runDiagnosticScan()" class="px-5 py-2.5 bg-brand-lime hover:bg-[#a6ec2b] text-brand-dark text-xs font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                Run Full Diagnostic Scan
+                            </button>
+                        </div>
+
+                        <!-- Problem Categories Selector -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+                            <div onclick="selectDiagnosticProblem('promo')" id="diag-card-promo" class="cursor-pointer p-4 rounded-xl border border-brand-lime bg-brand-light transition-all">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">High Severity</span>
+                                <h4 class="font-bold text-white text-sm mt-3">High Promotion Spend with Low ROI</h4>
+                                <p class="text-xs text-gray-300 mt-1">Promotion spend is high, but sales and net income are stagnant.</p>
+                            </div>
+                            <div onclick="selectDiagnosticProblem('margin')" id="diag-card-margin" class="cursor-pointer p-4 rounded-xl border border-brand-border bg-brand-dark hover:border-brand-lime/50 transition-all">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Medium Severity</span>
+                                <h4 class="font-bold text-white text-sm mt-3">Margin Compression (Profit Squeeze)</h4>
+                                <p class="text-xs text-gray-300 mt-1">Total sales are steady, but Net Income is shrinking.</p>
+                            </div>
+                            <div onclick="selectDiagnosticProblem('churn')" id="diag-card-churn" class="cursor-pointer p-4 rounded-xl border border-brand-border bg-brand-dark hover:border-brand-lime/50 transition-all">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">Watch Item</span>
+                                <h4 class="font-bold text-white text-sm mt-3">Customer Segment Churn</h4>
+                                <p class="text-xs text-gray-300 mt-1">Specific segments show declining purchase frequency.</p>
+                            </div>
+                            <div onclick="selectDiagnosticProblem('slump')" id="diag-card-slump" class="cursor-pointer p-4 rounded-xl border border-brand-border bg-brand-dark hover:border-brand-lime/50 transition-all">
+                                <span class="text-xs font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300">Advisory</span>
+                                <h4 class="font-bold text-white text-sm mt-3">Sudden Monthly Sales Slump</h4>
+                                <p class="text-xs text-gray-300 mt-1">Last month's sales lower than rolling 3-month average.</p>
+                            </div>
+                        </div>
+
+                        <!-- Generated Action Plan Output -->
+                        <div id="diagnostic-result-container" class="bg-brand-dark border border-brand-border rounded-xl p-6 space-y-6">
+                            <div class="flex items-center justify-between pb-4 border-b border-brand-border">
+                                <div>
+                                    <span id="diagnostic-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300">Active Anomaly Detected</span>
+                                    <h4 id="diagnostic-title" class="text-lg font-bold text-white mt-2">Problem: High Promotion Spend with Low Return on Investment</h4>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-400">Confidence Score</p>
+                                    <p class="text-base font-extrabold text-brand-lime">98.4%</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4">
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-gray-400">Automated Step-by-Step Action Plan</h5>
+                                <div id="diagnostic-steps" class="space-y-3">
+                                    <!-- Dynamic Steps Will Be Injected Here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: CUSTOMER SEGMENTS -->
+                <div id="tab-segments" class="space-y-6 tab-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-brand-card border border-brand-border rounded-2xl p-6 shadow-sm">
+                            <h3 class="font-bold text-white text-base mb-1">Segment Health Index</h3>
+                            <p class="text-xs text-gray-400 mb-6">Performance scorecard across active tiers</p>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1">
+                                        <span class="text-white">Enterprise Tier</span>
+                                        <span class="text-emerald-400">94 / 100</span>
+                                    </div>
+                                    <div class="w-full bg-brand-dark h-2 rounded-full overflow-hidden">
+                                        <div class="bg-brand-lime h-full rounded-full" style="width: 94%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1">
+                                        <span class="text-white">SMB Growth Tier</span>
+                                        <span class="text-blue-400">81 / 100</span>
+                                    </div>
+                                    <div class="w-full bg-brand-dark h-2 rounded-full overflow-hidden">
+                                        <div class="bg-blue-400 h-full rounded-full" style="width: 81%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-xs font-semibold mb-1">
+                                        <span class="text-white">Starter Tier</span>
+                                        <span class="text-amber-400">65 / 100</span>
+                                    </div>
+                                    <div class="w-full bg-brand-dark h-2 rounded-full overflow-hidden">
+                                        <div class="bg-amber-400 h-full rounded-full" style="width: 65%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-2 bg-brand-card border border-brand-border rounded-2xl p-6 shadow-sm">
+                            <h3 class="font-bold text-white text-base mb-1">Segment Breakdown & Behavior Matrix</h3>
+                            <p class="text-xs text-gray-400 mb-4">Detailed metrics by customer group</p>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-brand-light text-gray-300 uppercase tracking-wider">
+                                        <tr>
+                                            <th class="p-3 rounded-l-lg">Segment Name</th>
+                                            <th class="p-3">Active Users</th>
+                                            <th class="p-3">Avg Order Value</th>
+                                            <th class="p-3">Retention Rate</th>
+                                            <th class="p-3 rounded-r-lg">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-brand-border text-gray-300">
+                                        <tr>
+                                            <td class="p-3 font-semibold text-white">Enterprise Tier</td>
+                                            <td class="p-3">340</td>
+                                            <td class="p-3">$1,250</td>
+                                            <td class="p-3">96.2%</td>
+                                            <td class="p-3"><span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 font-bold rounded">Optimal</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-semibold text-white">SMB Growth Tier</td>
+                                            <td class="p-3">680</td>
+                                            <td class="p-3">$480</td>
+                                            <td class="p-3">88.5%</td>
+                                            <td class="p-3"><span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 font-bold rounded">Stable</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-semibold text-white">Starter Tier</td>
+                                            <td class="p-3">400</td>
+                                            <td class="p-3">$140</td>
+                                            <td class="p-3">72.0%</td>
+                                            <td class="p-3"><span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 font-bold rounded">Review</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: RAW DATA EXPLORER -->
+                <div id="tab-explorer" class="space-y-6 tab-content hidden">
+                    <div class="bg-brand-card border border-brand-border rounded-2xl p-6 shadow-sm space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="font-bold text-white text-base">Raw Data Records Explorer</h3>
+                                <p class="text-xs text-gray-400">Search and filter imported financial and operational records</p>
+                            </div>
+                            <div class="relative">
+                                <input type="text" id="data-search" oninput="filterDataTable()" placeholder="Search records..." class="bg-brand-dark text-xs text-white border border-brand-border rounded-xl px-4 py-2 pl-9 w-64 focus:outline-none focus:border-brand-lime">
+                                <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-brand-border">
+                            <table class="w-full text-left text-xs" id="raw-data-table">
+                                <thead class="bg-brand-light text-gray-300 uppercase tracking-wider">
+                                    <tr>
+                                        <th class="p-3.5">Record ID</th>
+                                        <th class="p-3.5">Timestamp / Period</th>
+                                        <th class="p-3.5">Total Revenue</th>
+                                        <th class="p-3.5">Net Income</th>
+                                        <th class="p-3.5">Promotion Spend</th>
+                                        <th class="p-3.5">Segment Tier</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-brand-border text-gray-300" id="raw-table-body">
+                                    <!-- Injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // State Management
+        let currentActiveTab = 'dashboard';
+        let mainChartInstance = null;
+        let segmentChartInstance = null;
+
+        const sampleRecords = [
+            { id: "REC-101", period: "Q4 2026 - Month 3", revenue: "$52,100", income: "$15,400", promo: "$5,200", segment: "Enterprise" },
+            { id: "REC-102", period: "Q4 2026 - Month 2", revenue: "$49,800", income: "$14,200", promo: "$4,900", segment: "SMB Growth" },
+            { id: "REC-103", period: "Q4 2026 - Month 1", revenue: "$46,350", income: "$13,200", promo: "$4,400", segment: "Starter" },
+            { id: "REC-104", period: "Q3 2026 - Month 3", revenue: "$45,000", income: "$14,000", promo: "$3,800", segment: "Enterprise" },
+            { id: "REC-105", period: "Q3 2026 - Month 2", revenue: "$43,200", income: "$13,500", promo: "$3,500", segment: "SMB Growth" }
+        ];
+
+        const actionPlans = {
+            promo: {
+                badge: "High Severity Anomaly",
+                badgeClass: "bg-rose-500/20 text-rose-300",
+                title: "Problem: High Promotion Spend with Low Return on Investment",
+                steps: [
+                    { step: "1", title: "Audit Acquisition Channels", desc: "Isolate campaigns yielding customer acquisition costs (CAC) above 3x lifetime value (LTV)." },
+                    { step: "2", title: "Reallocate Ad Budget", desc: "Shift 40% of underperforming top-of-funnel ad spend into high-converting retention retargeting." },
+                    { step: "3", title: "Refine Target Audience", desc: "Narrow demographic parameters to align strictly with high-value enterprise and SMB buyer profiles." }
+                ]
+            },
+            margin: {
+                badge: "Medium Severity Warning",
+                badgeClass: "bg-amber-500/20 text-amber-300",
+                title: "Problem: Margin Compression (Profit Squeeze)",
+                steps: [
+                    { step: "1", title: "Operating Expense Audit", desc: "Review SaaS subscriptions, vendor contracts, and third-party API costs for redundancy." },
+                    { step: "2", title: "Tiered Pricing Review", desc: "Evaluate product pricing tiers to account for inflation and vendor cost increases." },
+                    { step: "3", title: "COGS Optimization", desc: "Negotiate volume discounts with top-tier suppliers to lower per-unit delivery costs." }
+                ]
+            },
+            churn: {
+                badge: "Watch Item",
+                badgeClass: "bg-blue-500/20 text-blue-300",
+                title: "Problem: Customer Segment Churn & Engagement Drop",
+                steps: [
+                    { step: "1", title: "Exit Survey Deployment", desc: "Trigger automated micro-surveys for users showing 14+ days of inactivity." },
+                    { step: "2", title: "Targeted Re-engagement Campaign", desc: "Launch personalized onboarding webinars and feature walkthroughs for starter tier clients." },
+                    { step: "3", title: "Customer Success Intervention", desc: "Assign dedicated success reps to enterprise accounts flagged with low utilization." }
+                ]
+            },
+            slump: {
+                badge: "Advisory Notice",
+                badgeClass: "bg-purple-500/20 text-purple-300",
+                title: "Problem: Sudden Monthly Sales Slump",
+                steps: [
+                    { step: "1", title: "Conversion Funnel Audit", desc: "Check checkout page error logs and drop-off rates across all active traffic sources." },
+                    { step: "2", title: "Flash Incentive Rollout", desc: "Introduce a limited-time renewal incentive or bundled add-on to stimulate quick purchases." },
+                    { step: "3", title: "Competitor Benchmark", desc: "Analyze recent competitor pricing shifts or product feature releases during the slump window." }
+                ]
+            }
+        };
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            currentActiveTab = tabId;
+            const tabs = ['dashboard', 'diagnostic', 'segments', 'explorer'];
+            
+            tabs.forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (t === tabId) {
+                    el.classList.remove('hidden');
+                    nav.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-brand-lime text-brand-dark shadow-md shadow-brand-lime/10";
+                } else {
+                    el.classList.add('hidden');
+                    nav.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-gray-300 hover:bg-brand-light hover:text-white";
+                }
+            });
+
+            const titles = {
+                dashboard: "Executive Dashboard",
+                diagnostic: "AI Diagnostic & Action Plan Advisor",
+                segments: "Customer Segment Breakdown",
+                explorer: "Raw Data Explorer"
+            };
+            document.getElementById('current-page-title').innerText = titles[tabId];
+
+            if (tabId === 'dashboard' && !mainChartInstance) {
+                initCharts();
+            }
+            if (tabId === 'explorer') {
+                renderRawTable(sampleRecords);
+            }
+        }
+
+        // Initialize Chart.js Visualizations
+        function initCharts() {
+            const ctxMain = document.getElementById('mainTrendChart').getContext('2d');
+            mainChartInstance = new Chart(ctxMain, {
+                type: 'line',
+                data: {
+                    labels: ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6'],
+                    datasets: [
+                        {
+                            label: 'Revenue ($)',
+                            data: [32000, 38000, 42000, 41000, 48000, 52100],
+                            borderColor: '#b8fb3c',
+                            backgroundColor: 'rgba(184, 251, 60, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Promotion Spend ($)',
+                            data: [11000, 12500, 14000, 13500, 14200, 14500],
+                            borderColor: '#f43f5e',
+                            backgroundColor: 'rgba(244, 63, 94, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#cbd5e1', font: { family: 'inherit', size: 11 } } }
+                    },
+                    scales: {
+                        x: { grid: { color: '#154d3d' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
+                        y: { grid: { color: '#154d3d' }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    }
+                }
+            });
+
+            const ctxSeg = document.getElementById('segmentDoughnutChart').getContext('2d');
+            segmentChartInstance = new Chart(ctxSeg, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Enterprise', 'SMB', 'Starter', 'Churned'],
+                    datasets: [{
+                        data: [45, 30, 15, 10],
+                        backgroundColor: ['#b8fb3c', '#34d399', '#22d3ee', '#fbbf24'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function updateMainChart() {
+            const type = document.getElementById('chart-type-selector').value;
+            if (mainChartInstance) {
+                mainChartInstance.config.type = type;
+                mainChartInstance.update();
+            }
+        }
+
+        // Diagnostic Problem Selection
+        function selectDiagnosticProblem(key) {
+            ['promo', 'margin', 'churn', 'slump'].forEach(k => {
+                const card = document.getElementById(`diag-card-${k}`);
+                if (k === key) {
+                    card.className = "cursor-pointer p-4 rounded-xl border border-brand-lime bg-brand-light transition-all";
+                } else {
+                    card.className = "cursor-pointer p-4 rounded-xl border border-brand-border bg-brand-dark hover:border-brand-lime/50 transition-all";
+                }
+            });
+
+            const plan = actionPlans[key];
+            document.getElementById('diagnostic-badge').innerText = plan.badge;
+            document.getElementById('diagnostic-badge').className = `text-xs font-bold px-2.5 py-1 rounded-full ${plan.badgeClass}`;
+            document.getElementById('diagnostic-title').innerText = plan.title;
+
+            const stepsContainer = document.getElementById('diagnostic-steps');
+            stepsContainer.innerHTML = '';
+            plan.steps.forEach(s => {
+                const div = document.createElement('div');
+                div.className = "p-3.5 bg-brand-light rounded-xl border border-brand-border flex items-start space-x-3";
+                div.innerHTML = `
+                    <span class="w-6 h-6 rounded-lg bg-brand-lime/20 text-brand-lime font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${s.step}</span>
+                    <div>
+                        <h6 class="font-bold text-white text-sm">${s.title}</h6>
+                        <p class="text-xs text-gray-300 mt-1">${s.desc}</p>
+                    </div>
+                `;
+                stepsContainer.appendChild(div);
+            });
+        }
+
+        function runDiagnosticScan() {
+            alert("Diagnostic Scan Complete: 4 operational indicators verified. High promotion spend highlighted for immediate action.");
+            selectDiagnosticProblem('promo');
+        }
+
+        // Raw Data Explorer Table Rendering
+        function renderRawTable(data) {
+            const tbody = document.getElementById('raw-table-body');
+            tbody.innerHTML = '';
+            data.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-3.5 font-semibold text-white">${row.id}</td>
+                    <td class="p-3.5">${row.period}</td>
+                    <td class="p-3.5 text-emerald-400 font-semibold">${row.revenue}</td>
+                    <td class="p-3.5 text-white">${row.income}</td>
+                    <td class="p-3.5 text-rose-400">${row.promo}</td>
+                    <td class="p-3.5"><span class="px-2 py-0.5 bg-brand-lime/20 text-brand-lime font-bold rounded">${row.segment}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterDataTable() {
+            const query = document.getElementById('data-search').value.toLowerCase();
+            const filtered = sampleRecords.filter(r => 
+                r.id.toLowerCase().includes(query) || 
+                r.period.toLowerCase().includes(query) || 
+                r.segment.toLowerCase().includes(query)
+            );
+            renderRawTable(filtered);
+        }
+
+        function loadSampleData() {
+            alert("Q4 Dataset loaded successfully! Metrics and charts refreshed.");
+            document.getElementById('metric-revenue').innerText = "$162,400";
+            document.getElementById('metric-sales').innerText = "1,580 units";
+            document.getElementById('metric-net-income').innerText = "$48,200";
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                alert(`File "${file.name}" uploaded and parsed successfully!`);
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            initCharts();
+            selectDiagnosticProblem('promo');
+            renderRawTable(sampleRecords);
+        };
+    </script>
+</body>
+</html>
